@@ -1,0 +1,146 @@
+# Ride-Booking Cancellation Prediction
+## Baseline Model Documentation
+
+### 1. Objective
+Develop a predictive model to estimate the probability of ride-booking cancellation (`cancelled = 1`) using booking, pricing, weather, and location characteristics.
+
+### 2. Dataset and preparation
+The analysis uses `advanced.csv`, containing 20,000 observations and 12 variables.
+
+Predictors include pickup ETA, trip distance, rain, previous cancellations, pickup zone, vehicle type, surge multiplier, booking hour, and weekday.
+
+The timestamp was converted to datetime format, and categorical variables were converted to factors.
+
+### 3. Data distribution and partitioning
+
+Cancellation prevalence across the dataset was 10.35%, indicating an imbalanced target.
+Cancellation rates increased over time:
+- Training: 8.97%.
+- Validation: 13.71%.
+- Test: 12.45%.
+
+### 4. Exploratory analysis
+The main descriptive findings were:
+- Rain was associated with substantially higher cancellation rates (20.4% vs 8.04% in dry conditions).
+- Airport bookings had the lowest cancellation rate.
+- Longer pickup ETAs were associated with higher cancellation rates.
+- More previous cancellations and higher surge multipliers were also associated with increased cancellation rates.
+- Vehicle type showed relatively small differences.
+
+These findings are descriptive and do not establish causality.
+
+### 5. Baseline logistic regression
+
+A binary logistic regression was fitted on the training data.
+Significant predictors included:
+- Pickup ETA: positive association.
+- Trip distance: negative association.
+- Rain: positive association.
+- Previous cancellations: positive association.
+- Pickup zone: non-airport zones had higher estimated odds.
+- Surge multiplier: positive association.
+
+Vehicle type, hour, and weekday were not statistically significant.
+The model achieved a deviance-based pseudo-R² of approximately **0.152**.
+
+### 6. Diagnostics and model specification
+
+- VIF/GVIF indicated no meaningful multicollinearity.
+- Influential observations and large residuals were investigated; no obvious data errors were identified.
+- Box–Tidwell testing suggested possible nonlinearity in pickup ETA and surge.
+- A natural-spline alternative did not significantly improve model fit (likelihood-ratio test p = 0.2369; AIC also favored the original model).
+The original logistic regression was retained as the baseline.
+
+### 7. Validation results
+
+The threshold of 0.15 achieved the highest F1-score among the tested thresholds for validation sub-dataset.
+
+| Metric | Validation |
+|---|---:|
+| Accuracy | 80.70% |
+| Precision | 34.50% |
+| Recall | 45.90% |
+| Specificity | 86.20% |
+| F1-score | 39.40% |
+| ROC-AUC | 0.7504 |
+| PR-AUC | 0.3915 |
+
+### 8. Final test results
+
+Using the selected threshold of 0.15 without adjustment:
+
+| Metric | Test |
+|---|---:|
+| Accuracy | 83.43% |
+| Precision | 34.96% |
+| Recall | 38.35% |
+| Specificity | 89.85% |
+| F1-score | 36.57% |
+| ROC-AUC | 0.7551 |
+| PR-AUC | 0.3444 |
+
+The similar ROC-AUC values suggest relatively stable discrimination between validation and test data. However, the model misses a considerable proportion of cancellations.
+
+### 9. Calibration
+
+The model systematically underestimated cancellation probabilities.
+On the test set:
+- Actual cancellation rate: 12.45%.
+- Mean predicted probability: 8.02%.
+- Calibration-in-the-large intercept: +0.556.
+- Joint calibration intercept: +0.447.
+- Calibration slope: 0.951.
+
+The positive intercept confirms underprediction, while the slope close to 1 indicates that the spread of predicted risks is reasonably calibrated.
+
+### 10. Conclusion
+
+The baseline logistic regression identifies meaningful factors associated with cancellations and achieves moderate predictive discrimination.
+
+However, its main limitations are:
+- Underestimated cancellation probabilities.
+- Limited cancellation detection.
+- Potential nonlinear relationships.
+- Possible changes in cancellation patterns over time.
+
+# Decision Tree and Random Forest Comparison as alternative models
+
+## 1. Models
+Two additional machine-learning models were developed and compared against the baseline Logistic Regression.
+- **Decision Tree:** A pruned tree capturing nonlinear relationships and interactions between predictors.
+- **Random Forest:** An ensemble of 500 decision trees, tuned using `mtry = 2` and `nodesize = 10`.
+
+## 2. Validation Results
+
+At a classification threshold of 0.15 for validation sub-dataset:
+
+| Metric | Logistic Regression | Decision Tree | Random Forest |
+|
+| Accuracy | 80.70% 	       | 83.53%        | 84.09% |
+| Precision | 34.50%	       | 37.60%        | 40.41% |
+| Recall | 45.90% 	       | 30.52%        | 33.77% |
+| F1-score | **39.40%**        | 33.73%        | 36.78% |
+| ROC-AUC | **0.7504**         | 0.6155        | 0.7314 |
+| PR-AUC | **0.3915** 	       | 0.2840291     | 0.3663 |
+
+## 3. Final Test Results
+
+Using the same threshold of 0.15:
+
+| Metric | Logistic Regression | Decision Tree | Random Forest |
+|
+| Accuracy |	        83.43% | 84.13% | **85.73%** |
+| Precision | 		34.96% | 31.35% | **39.21%** |
+| Recall |	    **38.35%** | 23.06% | 26.46%     |
+| F1-score |	    **36.57%** | 26.57% | 31.59%     |
+| ROC-AUC |	    **0.7551** | 0.5815 | 0.7204     |
+| PR-AUC | 	    **0.3444** | 0.2248 | 0.3086     |
+
+## 4. Conclusion
+
+Logistic Regression achieved the strongest overall cancellation-detection performance, with the highest recall, F1-score and AUC values.
+
+Random Forest achieved higher accuracy and precision but missed more actual cancellations. Decision Tree was the easiest to interpret but had the weakest predictive performance.
+
+Therefore, Logistic Regression remains the preferred model, while Random Forest provides a useful alternative when precision is prioritised.
+This model will serve as the benchmark for evaluating more advanced modelling approaches in the future.
