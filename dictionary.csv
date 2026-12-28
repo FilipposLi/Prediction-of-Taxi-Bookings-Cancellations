@@ -1,0 +1,11 @@
+file,column,role,definition,unit_or_values
+advanced.csv,pickup_eta_min,predictor,"Estimated minutes until pickup shown at booking, from 1 to 30.",minutes (1 to 30)
+advanced.csv,trip_km,predictor,"Planned distance in kilometres, before the trip begins.",km (1 to 24)
+advanced.csv,rain,predictor,"Rain at booking, 1 for rain and 0 for dry conditions.",0 dry / 1 rain
+advanced.csv,prior_cancellations,predictor,"Number of cancellations in the previous ten fictional bookings, excluding this one.",count (0 to 10)
+advanced.csv,booked_at,timestamp,Local booking timestamp in a fictional city during 2025. Derive hour or weekday.,local timestamp in 2025
+advanced.csv,zone,predictor,Pickup area category for the simulated trip.,downtown / residential / airport / suburban
+advanced.csv,vehicle,predictor,Requested vehicle class at booking.,economy / sedan / premium
+advanced.csv,surge,predictor,"Price multiplier displayed when booking, between 1 and 2.",multiplier (1 to 2)
+advanced.csv,split,partition,Time partition. Never feed this label into the model.,train / validation / test
+advanced.csv,cancelled,target,"Binary target. 1 means the rider cancelled before pickup, 0 means the rider did not cancel.",0 kept / 1 cancelled
